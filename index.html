@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root {
+      --rose: #ff5e7e; 
+      --rose-2: #ff8aa1; 
+      --rose-3: #ff9db1;
+      --ink: #f5f5f5;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      height: 100vh; 
+      background: radial-gradient(1000px circle at 50% -200px, #0a0a0a 40%, #000);
+      overflow: hidden; 
+      font-family: "Poppins", sans-serif;
+      color: var(--ink);
+    }
+
+/* ÉTOILES PLUS VISIBLES */
+#stars {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+}
+
+.star {
+  position: absolute; 
+  width: var(--size, 3px); height: var(--size, 3px);
+  background: radial-gradient(circle, #fff 0%, #ffe 70%, transparent);
+  border-radius: 50%; 
+  left: var(--left, 50%);
+  top: var(--top, 50%); 
+  opacity: 0;
+  box-shadow: 0 0 8px rgba(255,255,255,0.8);
+  animation: twinkle 4s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes twinkle {
+  0%, 15%, 85%, 100% { 
+    opacity: 0; transform: scale(0.8); 
+  }
+  50% { 
+    opacity: 1; transform: scale(1.4); 
+  }
+}
+
+
+    /* COEURS FLOTTANTS */
+    #hearts {
+      position: fixed; inset: 0; pointer-events: none; z-index: 3;
+    }
+    .heart {
+      position: absolute; bottom: 0; left: var(--left,50%);
+      width: var(--size,20px); height: var(--size,20px);
+      background: radial-gradient(circle at 30% 30%, #ffd1db, var(--rose-3) 60%, var(--rose));
+      border-radius: 2px; transform: rotate(45deg);
+      filter: drop-shadow(0 4px 12px rgba(255,90,120,0.5));
+      opacity: var(--op,0.9);
+      animation: floatUp var(--dur,8s) linear forwards;
+    }
+    .heart::before, .heart::after {
+      content: ""; position: absolute; width: 100%; height: 100%; 
+      background: inherit; border-radius: 50%;
+    }
+    .heart::before { top: -50%; }
+    .heart::after { left: -50%; top: 0; }
+    @keyframes floatUp {
+      0% { 
+        transform: translate(0,0) rotate(45deg) scale(var(--scale,1)); 
+        opacity: var(--op,0.9); 
+      }
+      100% { 
+        transform: translate(var(--dx,0), -130vh) rotate(45deg) scale(var(--scale,0.8)); 
+        opacity: 0; 
+      }
+    }
+
+    /* SPOTLIGHT */
+    .shadow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      background: radial-gradient(circle 400px at var(--cX,50%) var(--cY,50%), 
+        rgba(255,200,150,0.1), rgba(0,0,0,0.85) 60%);
+    }
+
+    /* LAMPE */
+    .wrapper {
+    position: fixed; top: 15%; left: 50%; transform: translateX(-50%);
+    z-index: 5;
+    /* ← AJOUTE ÇA pour balancement automatique */
+    animation: swing 2.5s ease-in-out infinite;
+    transform-origin: top center;
+}
+    .cable {
+      position: absolute; top: 0; left: 50%; width: 4px; height: 220px;
+      background: linear-gradient(90deg, #c0c0c0, #1a1a1a); 
+      transform: translateX(-50%); border-radius: 2px;
+    }
+    .socket {
+      position: absolute; top: 198px; left: 50%; width: 42px; height: 28px;
+      background: linear-gradient(180deg, #382f2c, #1f1a18); border-radius: 8px;
+      transform: translateX(-50%); box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .bulb {
+      position: absolute; top: 222px; left: 50%; width: 52px; height: 52px;
+      border-radius: 50%; z-index: 6; transform: translateX(-50%) rotate(180deg);
+      background: linear-gradient(45deg, rgba(255,255,255,0.4), rgba(255,200,200,0.3));
+      backdrop-filter: blur(8px); box-shadow: 
+        0 0 40px var(--rose-3), 
+        inset 0 0 20px rgba(255,255,255,0.2);
+      animation: pulseBulb 2.5s infinite ease-in-out alternate;
+    }
+    @keyframes pulseBulb {
+      0% { 
+        box-shadow: 0 0 30px var(--rose-3), inset 0 0 15px rgba(255,255,255,0.3);
+        transform: translateX(-50%) rotate(180deg) scale(1);
+      }
+      100% { 
+        box-shadow: 0 0 100px var(--rose), inset 0 0 25px rgba(255,255,255,0.5);
+        transform: translateX(-50%) rotate(180deg) scale(1.05);
+      }
+    }
+    @keyframes swing {
+  0%, 10% { transform: translateX(-50%) rotate(-12deg); }
+  50% { transform: translateX(-50%) rotate(12deg); }
+  100% { transform: translateX(-50%) rotate(-12deg); }
+}
+
+
+    /* TEXTE RÉVÉLÉ */
+    .hiddenText {
+  position: absolute; 
+  top: 45%;  /* ← CENTRE VERTICAL */
+  left: 50%; 
+  transform: translateX(-50%);
+  z-index: 4; 
+  text-align: center; 
+  opacity: 0;
+  mask-image: radial-gradient(circle 350px at var(--maskX, 50%) var(--maskY, 50%), rgba(0,0,0,0.95), transparent 65%);
+  -webkit-mask-image: radial-gradient(circle 350px at var(--maskX, 50%) var(--maskY, 50%), rgba(0,0,0,0.95), transparent 65%);
+  transition: opacity 0.5s ease;
+}
+
+.hiddenText.revealed {
+  opacity: 1; 
+  animation: revealGlow 1s ease-out forwards;
+}
+
+.headline {
+  font-family: "Great Vibes", cursive; 
+  font-size: clamp(45px, 10vw, 90px);  /* ← S'ADAPTE À L'ÉCRAN */
+  background: linear-gradient(45deg, var(--rose), var(--rose-3));
+  -webkit-background-clip: text; 
+  -webkit-text-fill-color: transparent;
+  background-clip: text; 
+  margin-bottom: 12px; 
+  line-height: 1.1;
+}
+    .subline {
+      font-size: clamp(16px, 3vw, 24px); color: var(--rose-2);
+      font-weight: 300; margin-bottom: 16px; opacity: 0.95;
+    }
+    .signature {
+      font-weight: 600; color: var(--rose); font-size: 18px; opacity: 0.9;
+    }
+    @keyframes revealGlow {
+      0% { filter: blur(4px); text-shadow: none; }
+      100% { filter: blur(0); text-shadow: 0 0 30px rgba(255,100,150,0.8); }
+    }
+
+    /* HINT */
+    .hint {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      font-size: clamp(18px, 4vw, 28px); color: var(--rose-2);
+      text-align: center; pointer-events: none; z-index: 6;
+      font-weight: 300; opacity: 0; transition: opacity 0.4s;
+    }
+    .hint.show { opacity: 1; }
+    @media (max-width: 480px) {
+  .wrapper { top: 10% !important; }        /* Lampe plus haut sur petits écrans */
+  .hiddenText { top: 40% !important; }     /* Texte mieux centré */
+  .bulb { 
+    width: 45px !important; 
+    height: 45px !important; 
+    top: 215px !important; 
+  }
+  .socket { top: 190px !important; }       /* Prise adaptée */
+  .cable { height: 210px !important; }     /* Câble adapté */
+}
+/* CADEAU CLIQUABLE */
+.gift-box {
+  position: fixed; bottom: 15%; right: 8%; width: 65px; height: 65px;
+  z-index: 7; cursor: pointer; transform-origin: bottom right;
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.gift-lid {
+  position: absolute; top: 0; left: 50%; width: 40px; height: 20px;
+  background: linear-gradient(45deg, #ff6b9d, #c44569); border-radius: 4px 4px 0 0;
+  transform: translateX(-50%); box-shadow: 0 4px 12px rgba(255,107,157,0.4);
+}
+
+.gift-body {
+  position: absolute; top: 16px; left: 50%; width: 48px; height: 40px;
+  background: linear-gradient(135deg, #ff9aa2, #ff758f); border-radius: 0 0 6px 6px;
+  transform: translateX(-50%); box-shadow: 0 6px 16px rgba(255,149,162,0.5);
+}
+
+.gift-ribbon {
+  position: absolute; top: 50%; left: 50%; width: 28px; height: 28px;
+  background: linear-gradient(45deg, #ffeaa7, #fab1a0); border-radius: 50%;
+  transform: translate(-50%, -50%); box-shadow: 0 0 12px rgba(255,234,167,0.8);
+}
+
+.gift-box:hover {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.gift-box.clicked .gift-lid {
+  animation: openGift 0.6s ease-out forwards;
+}
+
+@keyframes openGift {
+  0% { transform: translateX(-50%) rotateX(0deg); }
+  60% { transform: translateX(-50%) rotateX(80deg); }
+  100% { transform: translateX(-50%) rotateX(120deg); }
+}
+
+/* MESSAGE "I LOVE YOU" */
+.love-message {
+  position: fixed; bottom: 25%; right: 5%; z-index: 8;
+  font-family: "Great Vibes", cursive; font-size: clamp(28px, 6vw, 48px);
+  color: transparent; background: linear-gradient(45deg, #ff6b9d, #ffeaa7);
+  -webkit-background-clip: text; background-clip: text;
+  text-shadow: 0 0 30px rgba(255,107,157,0.8);
+  opacity: 0; transform: scale(0.3) rotate(-10deg);
+  animation: lovePop 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+  pointer-events: none; user-select: none;
+}
+
+@keyframes lovePop {
+  0% { opacity: 0; transform: scale(0.3) rotate(-10deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(2deg); }
+  100% { opacity: 0; transform: scale(1) rotate(0deg); }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .gift-box { bottom: 12%; right: 6%; width: 55px; height: 55px; }
+
+}
+.gift-label {
+  position: absolute; bottom: -25px; left: 50%;
+  transform: translateX(-50%);
+  font-family: "Poppins", sans-serif; font-size: 11px; font-weight: 600;
+  color: #ffeaa7; text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  white-space: nowrap; opacity: 0.9;
+  animation: pulseLabel 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulseLabel {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.9; }
+  50% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+}
+
+/* CONFETTIS EXPLOSION RÉELLE */
+.confetti {
+  position: fixed; z-index: 9; border-radius: 50%; 
+  pointer-events: none; box-shadow: 0 0 10px rgba(255,255,255,0.9);
+  animation: confettiExplode 4s ease-out forwards;
+}
+
+@keyframes confettiExplode {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(1080deg) scale(0);
+    opacity: 0;
+  }
+}
+
+
+  </style>
+</head>
+<body>
+  <!-- ÉTOILES -->
+  <div id="stars"></div>
+  
+  <!-- COEURS -->
+  <div id="hearts"></div>
+  
+  <!-- SPOTLIGHT -->
+  <div class="shadow"></div>
+  
+  <!-- LAMPE -->
+  <div class="wrapper">
+    <div class="cable"></div>
+    <div class="socket"></div>
+    <div class="bulb"></div>
+  </div>
+  
+  <!-- TEXTE CACHÉ -->
+  <div class="hiddenText" id="hiddenText">
+    <div class="headline">Happy Valentine's Day</div>
+    <div class="subline">You light up my world</div>
+    <div class="signature">-- With all my love</div>
+
+  </div>
+ 
+  <!-- HINT -->
+  <div class="hint" id="hint">✨ Move your mouse ✨</div>
+
+  <!-- CADEAU CLIQUABLE -->
+<div class="gift-box" id="giftBox">
+    <div class="gift-lid"></div>
+    <div class="gift-body"></div>
+    <div class="gift-ribbon"></div>
+    <div class="gift-label">👆 Click here</div>
+  </div>
+  
+
+  <script>
+    const shadow = document.querySelector('.shadow');
+    const wrapper = document.querySelector('.wrapper');
+    const hiddenText = document.getElementById('hiddenText');
+    const hint = document.getElementById('hint');
+    
+    // Hint une seule fois
+    let hintDismissed = false;
+    if (hint) hint.classList.add('show');
+  
+    // Spawn heart
+    const spawnHeart = () => {
+      const heartsLayer = document.getElementById('hearts');
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.style.setProperty('--left', Math.random()*95 + '%');
+      h.style.setProperty('--size', (Math.random()*16+10) + 'px');
+      h.style.setProperty('--dur', (Math.random()*4+6) + 's');
+      h.style.setProperty('--dx', (Math.random()*200-100) + 'px');
+      h.style.setProperty('--scale', Math.random()*0.5+0.7);
+      h.style.setProperty('--op', Math.random()*0.4+0.6);
+      heartsLayer.appendChild(h);
+    };
+  
+    // Spawn star - PLUS D'ÉTOILES
+    const spawnStar = () => {
+      const starsLayer = document.getElementById('stars');
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.setProperty('--left', Math.random()*100 + '%');
+      s.style.setProperty('--top', Math.random()*100 + '%');
+      s.style.setProperty('--size', (Math.random()*3+1) + 'px');  // ← PLUS GROSSES
+      s.style.setProperty('--delay', Math.random()*4 + 's');
+      starsLayer.appendChild(s);
+    };
+  
+    // Mouse move
+    window.addEventListener('mousemove', (e) => {
+      // Cache hint UNE SEULE FOIS
+      if (hint && !hintDismissed) {
+        hint.classList.remove('show');
+        hintDismissed = true;
+      }
+      
+      // Spotlight
+      shadow.style.setProperty('--cX', (e.clientX/window.innerWidth*100) + '%');
+      shadow.style.setProperty('--cY', (e.clientY-100) + 'px');
+      
+      // Lamp sway
+      const delta = (e.clientX - window.innerWidth/2) / (window.innerWidth/2);
+      wrapper.style.transform = `translateX(-50%) rotate(${Math.max(-20,Math.min(20,delta*12))}deg)`;
+      
+      // Reveal text avec masque grand
+      if (hiddenText) {
+        const rect = hiddenText.getBoundingClientRect();
+        const maskX = e.clientX - rect.left;
+        const maskY = e.clientY - rect.top;
+  
+        hiddenText.style.setProperty('--maskX', maskX + 'px');
+        hiddenText.style.setProperty('--maskY', maskY + 'px');
+  
+        const distance = Math.hypot(
+          e.clientX - (rect.left + rect.width/2),
+          e.clientY - (rect.top + rect.height/2)
+        );
+        
+        if (distance < 350) {
+          hiddenText.classList.add('revealed');
+        } else {
+          hiddenText.classList.remove('revealed');
+        }
+      }
+    });
+  
+    // LANCE LES ANIMATIONS - ÉTOILES RENFORCÉES
+    for(let i = 0; i < 30; i++) setTimeout(spawnHeart, i * 80);
+    for(let i = 0; i < 60; i++) setTimeout(spawnStar, i * 40);  // ← 60 ÉTOILES au démarrage
+    setInterval(spawnHeart, 600);
+    setInterval(spawnStar, 1200);  // ← Nouvelle étoile toutes les 1.2s
+
+// Gestion cadeau + CONFETTIS
+const giftBox = document.getElementById('giftBox');
+
+if (giftBox) {
+  giftBox.addEventListener('click', () => {
+    giftBox.classList.remove('clicked');
+    setTimeout(() => giftBox.classList.add('clicked'), 50);
+    
+    // MESSAGE "I love you"
+    const loveMsg = document.createElement('div');
+    loveMsg.className = 'love-message';
+    loveMsg.textContent = 'I love you 💕';
+    document.body.appendChild(loveMsg);
+    setTimeout(() => loveMsg.remove(), 1500);
+    
+    // EXPLOSION CONFETTIS 🎉
+    createConfetti();
+  });
+}
+
+/// CONFETTIS EXPLOSIFS - VERSION FIXE
+function createConfetti() {
+  const colors = ['#ff6b9d', '#ffeaa7', '#fab1a0', '#ff9aa2', '#fdcb6e'];
+  const giftRect = giftBox.getBoundingClientRect();
+  const giftX = giftRect.left + giftRect.width / 2;
+  const giftY = giftRect.top + giftRect.height / 2;
+  
+  for (let i = 0; i < 80; i++) {  // PLUS de confettis
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+    
+    // Position au cadeau
+    confetti.style.left = (giftX + (Math.random() * 60 - 30)) + 'px';
+    confetti.style.top = (giftY + (Math.random() * 40 - 20)) + 'px';
+    
+    // Couleur/taille
+    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.width = (Math.random() * 10 + 5) + 'px';
+    confetti.style.height = confetti.style.width;
+    
+    // DIRECTION EXPLOSION
+    const angle = (Math.PI * 2 * i) / 80;
+    const velocity = 150 + Math.random() * 200;
+    const dx = Math.cos(angle) * velocity;
+    const dy = Math.sin(angle) * velocity + (Math.random() * 100 - 50);
+    
+    confetti.style.setProperty('--dx', dx + 'px');
+    confetti.style.setProperty('--dy', dy + 'px');
+    
+    document.body.appendChild(confetti);
+    setTimeout(() => confetti.remove(), 4000);
+  }
+}
+
+
+
+
+
+  </script>
+  
+   
+  
+  
+</body>
+</html>
